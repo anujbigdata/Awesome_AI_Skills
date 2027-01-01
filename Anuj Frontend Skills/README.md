@@ -38,7 +38,18 @@ Turn any dense article, lecture notes, or 100-page textbook chapter (e.g., BCA s
 
 ## Quick Start
 
-### 1. Any Coding Agent (Antigravity, Claude Code, Codex, Cursor, OpenCode)
+### 1. One-Command Online Install (`npx skills add`)
+Install directly from GitHub into any coding agent (Antigravity, Claude Code, Codex, Cursor, OpenCode, Copilot):
+
+```bash
+# Install into a specific project folder (run inside your project directory)
+npx skills add anujbigdata/Awesome_AI_Skills --skill liquid-study-html
+
+# Install globally (user-wide across all projects)
+npx skills add anujbigdata/Awesome_AI_Skills --skill liquid-study-html -g
+```
+
+### 2. Local Installer Scripts (Windows / macOS / Linux)
 Run the one-step global installer:
 - **Windows (PowerShell)**:
   ```powershell

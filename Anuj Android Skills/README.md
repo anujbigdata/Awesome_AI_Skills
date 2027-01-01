@@ -35,14 +35,16 @@ These skills follow the open **Agent Skills** (`SKILL.md`) format and work acros
 Many agents discover the shared `.agents/skills/` convention directly:
 
 ```bash
-# Project-scoped (recommended for teams — commit with the repo)
+# Project-scoped (run inside your target project folder — commit with the repo)
 mkdir -p .agents/skills
 cp -r skills/* .agents/skills/
 
-# Personal cross-agent skills directory
+# Global (personal cross-agent skills directory across all projects)
 mkdir -p ~/.agents/skills
 cp -r skills/* ~/.agents/skills/
 ```
+
+> **Note on `npx skills add`:** Because this pack is nested under `Anuj Android Skills/skills/` rather than at the repository root `skills/` or `.agents/skills/`, `npx skills add anujbigdata/Awesome_AI_Skills` currently auto-discovers only `liquid-study-html`. Use the project/global copy commands above (or copy `skills/*` into your project's `.agents/skills/`) to install these 59 Android/KMP/React/Spring Boot skills.
 
 ### Agent-specific locations
 
