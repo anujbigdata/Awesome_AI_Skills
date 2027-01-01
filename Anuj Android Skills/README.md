@@ -30,6 +30,20 @@ The Android and Kotlin Multiplatform variants of the core framework skills are m
 
 These skills follow the open **Agent Skills** (`SKILL.md`) format and work across **Antigravity**, **Codex**, **OpenCode**, **Cursor**, **Claude Code**, and other compatible coding agents. Keep each folder name and `SKILL.md` file name intact — agents discover skills by folder path and `name` frontmatter.
 
+### One-Command Online Install (`npx skills add`)
+
+Install the entire pack (all 59 modules + 6 reviewer/worker agents) as a single progressive-disclosure router skill directly from GitHub:
+
+```bash
+# Install into the current project
+npx skills add anujbigdata/Awesome_AI_Skills --skill anuj-android-skill
+
+# Install globally (user-wide across all supported agents)
+npx skills add anujbigdata/Awesome_AI_Skills --skill anuj-android-skill -g
+```
+
+You can also install individual skills from the repository root (for example `--skill compose-architecture` or `--skill 'android-*'`).
+
 ### Cross-agent (Codex, OpenCode, Antigravity, Cursor, Claude Code)
 
 Many agents discover the shared `.agents/skills/` convention directly:
@@ -43,8 +57,6 @@ cp -r skills/* .agents/skills/
 mkdir -p ~/.agents/skills
 cp -r skills/* ~/.agents/skills/
 ```
-
-> **Note on `npx skills add`:** Because this pack is nested under `Anuj Android Skills/skills/` rather than at the repository root `skills/` or `.agents/skills/`, `npx skills add anujbigdata/Awesome_AI_Skills` currently auto-discovers only `liquid-study-html`. Use the project/global copy commands above (or copy `skills/*` into your project's `.agents/skills/`) to install these 59 Android/KMP/React/Spring Boot skills.
 
 ### Agent-specific locations
 
