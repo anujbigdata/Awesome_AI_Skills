@@ -1,0 +1,11 @@
+---
+description: Universal Liquid Glass Educational HTML Skill for turning articles or chapters into simplified single-file interactive HTML study guides.
+globs: "**/*"
+alwaysApply: false
+---
+
+When asked to convert an article, lecture notes, or book chapter into an interactive HTML page or presentation:
+1. Read `skills/liquid-study-html/SKILL.md` and its `references/` files first.
+2. Build a complete Topic Inventory Ledger (zero missed topics), simplify dense 10-line explanations into ~4 plain-English lines with analogies, and store formal depth inside searchable `<details>` Exam Vaults.
+3. Build from `skills/liquid-study-html/templates/liquid-glass-shell.html` with calibrated Liquid Glass aesthetics, Study/Slide dual mode, SVG diagrams, flashcards, and quiz.
+4. Validate using `python skills/liquid-study-html/scripts/validate_html.py <output.html>`.

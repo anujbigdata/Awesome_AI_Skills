@@ -1,0 +1,16 @@
+{
+  "name": "anuj-frontend-skills",
+  "owner": {
+    "name": "Anuj Singh"
+  },
+  "metadata": {
+    "description": "Universal Liquid Glass Educational HTML Skill — turns any article or book chapter into a simplified, complete, interactive single-file HTML experience."
+  },
+  "plugins": [
+    {
+      "name": "liquid-study-html",
+      "source": "./",
+      "description": "Convert dense articles, notes, or book chapters into a single interactive Liquid Glass HTML study page and focus deck with 10-to-4 simplification and zero topic loss."
+    }
+  ]
+}

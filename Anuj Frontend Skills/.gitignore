@@ -1,0 +1,10 @@
+# Cloned local research repositories (managed inside reference/ via gh repo clone)
+reference/
+
+# OS / Python / Node temporary artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('lg-study-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>DBMS Mastery: Keys, ER, Normalization &amp; ACID — Liquid Glass Study Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-canvas: light-dark(#e9f2fc, #060b18);
+      --bg-deep: light-dark(#dae7f7, #030712);
+
+      --orb-1: light-dark(rgba(37, 137, 255, 0.30), rgba(56, 189, 248, 0.28));
+      --orb-2: light-dark(rgba(20, 184, 166, 0.24), rgba(45, 212, 191, 0.22));
+      --orb-3: light-dark(rgba(99, 102, 241, 0.20), rgba(129, 140, 248, 0.20));
+      --orb-4: light-dark(rgba(249, 115, 22, 0.15), rgba(244, 114, 182, 0.14));
+
+      --glass-1: light-dark(rgba(255, 255, 255, 0.62), rgba(15, 23, 46, 0.56));
+      --glass-2: light-dark(rgba(255, 255, 255, 0.78), rgba(22, 34, 64, 0.72));
+      --glass-3: light-dark(rgba(255, 255, 255, 0.92), rgba(28, 44, 80, 0.88));
+      --glass-pill: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.09));
+
+      --glass-border: light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.18));
+      --glass-border-strong: light-dark(rgba(3, 105, 161, 0.30), rgba(94, 234, 212, 0.38));
+      --glass-specular: light-dark(rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.42));
+      --glass-rim-bottom: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.06));
+      --glass-sheen: light-dark(
+        linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0) 100%)
+      );
+
+      --ink-1: light-dark(#0c162c, #f4f7ff);
+      --ink-2: light-dark(#263859, #ccd8f0);
+      --ink-3: light-dark(#4d6285, #8fa4c9);
+
+      --accent: light-dark(#0369a1, #5eead4);
+      --accent-2: light-dark(#0f766e, #7dd3fc);
+      --accent-warm: light-dark(#c2410c, #fbbf24);
+      --accent-ink: light-dark(#ffffff, #04131c);
+      --accent-soft: light-dark(rgba(3, 105, 161, 0.11), rgba(94, 234, 212, 0.14));
+
+      --ok: light-dark(#15803d, #6ee7b7);
+      --ok-soft: light-dark(rgba(21, 128, 61, 0.12), rgba(110, 231, 183, 0.15));
+      --warn: light-dark(#b45309, #fcd34d);
+      --warn-soft: light-dark(rgba(180, 83, 9, 0.11), rgba(252, 211, 77, 0.14));
+      --bad: light-dark(#b91c1c, #fda4af);
+      --bad-soft: light-dark(rgba(185, 28, 28, 0.11), rgba(253, 164, 175, 0.14));
+
+      --shadow-sm: light-dark(0 4px 14px rgba(15, 35, 75, 0.07), 0 6px 18px rgba(0, 0, 0, 0.28));
+      --shadow-md: light-dark(0 16px 38px rgba(15, 35, 75, 0.10), 0 18px 44px rgba(0, 0, 0, 0.42));
+      --shadow-lg: light-dark(0 26px 64px rgba(15, 35, 75, 0.14), 0 28px 72px rgba(0, 0, 0, 0.54));
+
+      --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+
+      --fs-hero: clamp(2.05rem, 4.2vw, 3.45rem);
+      --fs-h2: clamp(1.32rem, 2.2vw, 1.85rem);
+      --fs-body: clamp(0.95rem, 1.02vw, 1.03rem);
+
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--fs-body);
+      line-height: 1.62;
+      color: var(--ink-1);
+      background: linear-gradient(155deg, var(--bg-canvas) 0%, var(--bg-deep) 100%);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .lg-backdrop {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .lg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      will-change: transform;
+      animation: lg-float 20s ease-in-out infinite alternate;
+    }
+    .lg-orb-1 { width: 520px; height: 520px; top: -150px; left: -120px; background: radial-gradient(circle, var(--orb-1), transparent 72%); }
+    .lg-orb-2 { width: 460px; height: 460px; top: 22%; right: -120px; background: radial-gradient(circle, var(--orb-2), transparent 72%); animation-duration: 24s; animation-delay: -6s; }
+    .lg-orb-3 { width: 500px; height: 500px; bottom: -160px; left: 20%; background: radial-gradient(circle, var(--orb-3), transparent 72%); animation-duration: 28s; animation-delay: -11s; }
+    .lg-orb-4 { width: 340px; height: 340px; bottom: 20%; right: 20%; background: radial-gradient(circle, var(--orb-4), transparent 72%); animation-duration: 18s; animation-delay: -4s; }
+    .lg-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image: radial-gradient(circle at 25% 25%, rgba(255,255,255,0.09) 0.7px, transparent 1.2px);
+      background-size: 7px 7px;
+    }
+    @keyframes lg-float {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(38px, -26px, 0) scale(1.08); }
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-warm));
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      z-index: 120;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes lg-grow-progress {
+          from { transform: scaleX(0); }
+          to   { transform: scaleX(1); }
+        }
+        #scroll-progress {
+          animation: lg-grow-progress auto linear;
+          animation-timeline: scroll(root block);
+        }
+      }
+    }
+
+    .lg-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      background: var(--glass-1);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-specular), inset 0 -1px 0 var(--glass-rim-bottom);
+      transition: transform 0.35s var(--ease-expo), border-color 0.25s ease, box-shadow 0.35s var(--ease-expo);
+    }
+    .lg-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 44%;
+      background: var(--glass-sheen);
+      pointer-events: none;
+      border-radius: inherit;
+    }
+    .lg-card.is-accent {
+      background: var(--glass-2);
+      border-color: var(--glass-border-strong);
+    }
+    .lg-sheen-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.16), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .lg-sheen-track:hover::after { opacity: 1; }
+
+    .topbar {
+      position: sticky;
+      top: 12px;
+      z-index: 80;
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-2);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-specular);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      letter-spacing: -0.015em;
+      margin-right: auto;
+    }
+    .brand-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1 1 200px;
+      max-width: 280px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill);
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-input:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill);
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-expo), background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-pill:hover { transform: translateY(-1px); border-color: var(--glass-border-strong); }
+    .btn-pill.is-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .btn-pill[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .shell {
+      position: relative;
+      z-index: 5;
+      max-width: 1280px;
+      margin: 24px auto 96px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .toc { position: sticky; top: 84px; padding: 18px; border-radius: var(--radius-md); }
+    .toc-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin: 0 0 10px;
+    }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .toc-link:hover, .toc-link[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .toc-num { font-family: var(--font-mono); font-size: 0.74rem; font-variant-numeric: tabular-nums; opacity: 0.75; }
+
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .content-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+    .hero-card { padding: clamp(24px, 3.8vw, 42px); }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: var(--fs-hero);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      margin: 14px 0 12px;
+    }
+    h1 em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+    .hero-lead { font-size: 1.05rem; color: var(--ink-2); max-width: 68ch; margin: 0 0 22px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .kpi-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+    }
+    .kpi-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 0.78rem; color: var(--ink-3); font-weight: 600; }
+
+    .study-slide { padding: clamp(22px, 3vw, 34px); scroll-margin-top: 84px; }
+    .slide-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .topic-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+      color: var(--ink-2);
+    }
+    h2 { font-family: var(--font-display); font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: 0; }
+    h3 { font-size: 1.04rem; font-weight: 700; margin: 14px 0 8px; }
+
+    .core-idea {
+      margin: 10px 0 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border-inline-start: 3px solid var(--accent);
+      font-weight: 600;
+    }
+    .simple-lines { margin: 0 0 14px; padding-inline-start: 20px; color: var(--ink-2); }
+    .simple-lines li { margin-bottom: 6px; }
+    .analogy-pill {
+      padding: 11px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent);
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+    }
+
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
+    .mini-glass {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+    }
+    .mini-glass.is-trap { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 35%, transparent); }
+    .mini-glass.is-truth { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+
+    details.lg-vault {
+      border-radius: var(--radius-sm);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+      padding: 2px 14px;
+      margin-top: 12px;
+    }
+    details.lg-vault summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+    details.lg-vault summary::before { content: "▸"; display: inline-block; transition: transform 0.2s ease; }
+    details.lg-vault[open] summary::before { transform: rotate(90deg); }
+    details.lg-vault::details-content { interpolate-size: allow-keywords; overflow: clip; contain: layout; }
+    details.lg-vault:not([open])::details-content { block-size: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      details.lg-vault::details-content { transition: block-size 0.3s var(--ease-expo), content-visibility 0.3s allow-discrete; }
+    }
+    .vault-body { padding: 0 0 14px; font-size: 0.91rem; color: var(--ink-2); }
+
+    .tabs-bar { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--glass-border); padding-bottom: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      position: relative;
+      flex: none;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.87rem;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] { color: var(--accent); background: var(--accent-soft); }
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px -6px;
+      border-block-end: 3px solid var(--accent);
+    }
+    .tab-surface {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+    }
+
+    .svg-frame {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--glass-pill);
+      border: 1px solid var(--glass-border);
+      margin: 14px 0;
+    }
+    .svg-frame svg { width: 100%; height: auto; display: block; }
+    .svg-frame figcaption { margin-top: 8px; font-size: 0.83rem; color: var(--ink-3); text-align: center; }
+    [data-ref] { cursor: pointer; transition: opacity 0.2s ease, filter 0.2s ease; }
+    svg.has-lit [data-ref]:not(.is-lit) { opacity: 0.28; }
+    .is-lit { filter: drop-shadow(0 0 8px var(--accent)); }
+    .ref-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .ref-pill {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-2);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .ref-pill.is-lit { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* Interactive Stepper & Tables */
+    .stepper-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .step-btn {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+    .norm-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .data-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-2);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+    th { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); background: var(--glass-pill); }
+    .badge-pk { padding: 2px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 0.7rem; }
+    .badge-warn { padding: 2px 6px; border-radius: 6px; background: var(--bad-soft); color: var(--bad); font-family: var(--font-mono); font-size: 0.7rem; }
+
+    .code-card {
+      position: relative;
+      border-radius: var(--radius-sm);
+      background: light-dark(rgba(15, 23, 42, 0.92), rgba(4, 9, 22, 0.86));
+      color: #e2e8f0;
+      padding: 14px 16px;
+      margin: 12px 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      line-height: 1.55;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+
+    /* Flashcards & Quiz */
+    .flash-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .flashcard { perspective: 1000px; min-height: 176px; cursor: pointer; background: transparent; border: 0; padding: 0; text-align: left; font-family: inherit; }
+    .flashcard-inner { position: relative; width: 100%; height: 100%; min-height: 176px; transform-style: preserve-3d; transition: transform 0.55s var(--ease-expo); }
+    .flashcard[aria-pressed="true"] .flashcard-inner { transform: rotateY(180deg); }
+    .flash-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--glass-2);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-specular);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--ink-1);
+      font-size: 0.92rem;
+    }
+    .flash-back { transform: rotateY(180deg); background: var(--glass-3); border-color: var(--glass-border-strong); }
+
+    .quiz-q { padding: 16px; border-radius: var(--radius-md); background: var(--glass-pill); border: 1px solid var(--glass-border); margin-bottom: 14px; }
+    .quiz-opts { display: grid; gap: 8px; margin-top: 10px; }
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-2);
+      color: var(--ink-1);
+      font-family: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .quiz-opt.is-correct { background: var(--ok-soft); border-color: var(--ok); font-weight: 600; }
+    .quiz-opt.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+    .quiz-fb { margin-top: 10px; font-size: 0.88rem; color: var(--ink-2); }
+
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      transition: transform 0.6s var(--ease-expo), opacity 0.5s ease;
+      transition-delay: calc(var(--stagger, 0) * 55ms);
+    }
+    [data-reveal].is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* Focus Slide Presentation Mode */
+    body[data-view="present"] { overflow: hidden; }
+    body[data-view="present"] .shell { max-width: 1000px; display: block; margin: 12px auto; height: calc(100dvh - 150px); }
+    body[data-view="present"] .toc,
+    body[data-view="present"] .search-wrap,
+    body[data-view="present"] .hero-card { display: none; }
+    body[data-view="present"] .content-col { height: 100%; position: relative; }
+    body[data-view="present"] .study-slide {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(30px);
+      transition: opacity 0.35s var(--ease-expo), transform 0.4s var(--ease-expo), visibility 0.35s;
+    }
+    body[data-view="present"] .study-slide.is-active-slide { opacity: 1; visibility: visible; pointer-events: auto; transform: translateX(0); }
+
+    .present-dock {
+      display: none;
+      position: fixed;
+      bottom: 18px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-3);
+      backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-specular);
+      align-items: center;
+      gap: 10px;
+    }
+    body[data-view="present"] .present-dock { display: flex; }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: 1fr; }
+      .toc { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .lg-orb { animation: none !important; }
+      [data-reveal] { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="lg-backdrop" aria-hidden="true">
+    <div class="lg-orb lg-orb-1"></div>
+    <div class="lg-orb lg-orb-2"></div>
+    <div class="lg-orb lg-orb-3"></div>
+    <div class="lg-orb lg-orb-4"></div>
+    <div class="lg-grain"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>BCA &middot; DBMS Core Mastery</span>
+    </div>
+    <div class="search-wrap">
+      <input id="topic-search" class="search-input" type="search" placeholder="Search keys, 3NF, ACID, SQL..." aria-label="Filter DBMS concepts">
+    </div>
+    <button id="theme-toggle" class="btn-pill" type="button" aria-label="Switch color theme">Theme: Auto</button>
+    <button id="present-toggle" class="btn-pill is-primary" type="button" aria-pressed="false">Present Slides (P)</button>
+  </header>
+
+  <div class="shell">
+    <aside class="lg-card toc" aria-label="Chapter Table of Contents">
+      <p class="toc-title">Chapter Map (100% Topics)</p>
+      <ul class="toc-list" id="toc-list">
+        <li><a class="toc-link" href="#sec-arch"><span class="toc-num">01</span><span>DBMS &amp; 3-Schema</span></a></li>
+        <li><a class="toc-link" href="#sec-keys"><span class="toc-num">02</span><span>Database Keys</span></a></li>
+        <li><a class="toc-link" href="#sec-er"><span class="toc-num">03</span><span>ER Model &amp; Cardinality</span></a></li>
+        <li><a class="toc-link" href="#sec-norm"><span class="toc-num">04</span><span>Normalization Lab</span></a></li>
+        <li><a class="toc-link" href="#sec-acid"><span class="toc-num">05</span><span>ACID &amp; SQL Commands</span></a></li>
+        <li><a class="toc-link" href="#sec-recall"><span class="toc-num">06</span><span>Flashcards &amp; Quiz</span></a></li>
+      </ul>
+      <div class="filter-strip" aria-label="Filter by learning mode">
+        <button class="chip-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip-btn" type="button" data-filter="core" aria-pressed="false">Core</button>
+        <button class="chip-btn" type="button" data-filter="lab" aria-pressed="false">Labs</button>
+        <button class="chip-btn" type="button" data-filter="exam" aria-pressed="false">Exam</button>
+      </div>
+    </aside>
+
+    <main class="content-col">
+      <article class="lg-card is-accent lg-sheen-track hero-card" data-reveal style="--stagger:0">
+        <span class="eyebrow">BCA SEMESTER GUIDE &middot; 10-TO-4 SIMPLIFIED</span>
+        <h1>Database Management <em>Without Textbook Overload.</em></h1>
+        <p class="hero-lead">Every core DBMS chapter rule distilled into crisp 4-line explanations, interactive labs, and exam vaults—zero skipped topics, crystal-clear intuition.</p>
+        <div class="kpi-row">
+          <div class="kpi-box"><div class="kpi-val">18 / 18</div><div class="kpi-lbl">Subtopics Covered</div></div>
+          <div class="kpi-box"><div class="kpi-val">2 Labs</div><div class="kpi-lbl">Live Normalizer &amp; ACID Sim</div></div>
+          <div class="kpi-box"><div class="kpi-val">6 + 5</div><div class="kpi-lbl">Flashcards &amp; Exam Traps</div></div>
+        </div>
+      </article>
+
+      <!-- Module 1 -->
+      <section class="lg-card lg-sheen-track study-slide" id="sec-arch" data-tags="core exam" data-reveal style="--stagger:1">
+        <div class="slide-head">
+          <h2>DBMS separates user views from physical disk storage</h2>
+          <span class="topic-tag">01 &middot; Architecture</span>
+        </div>
+        <div class="core-idea">Core Idea: A DBMS replaces messy flat files with a structured 3-layer shield so changing storage never breaks your app.</div>
+        <ul class="simple-lines">
+          <li><strong>Why DBMS beats flat files:</strong> Flat files duplicate data, cause inconsistent updates, and break under multi-user access.</li>
+          <li><strong>External Level:</strong> What each user sees (e.g., student sees marks; accountant sees fee dues).</li>
+          <li><strong>Conceptual Level:</strong> The global blueprint of all tables, columns, and relationships.</li>
+          <li><strong>Internal Level:</strong> How bytes, B-Trees, and indexes actually sit on disk (gives <em>Data Independence</em>).</li>
+        </ul>
+        <div class="analogy-pill"><strong>Real-World Analogy:</strong> Like a restaurant—diners read the menu (External), the head chef manages recipes (Conceptual), and storekeepers arrange fridge shelves (Internal).</div>
+
+        <figure class="svg-frame">
+          <div class="ref-pills" aria-label="Hover or focus to highlight architecture layer">
+            <span class="ref-pill" tabindex="0" data-ref="ext">External View</span>
+            <span class="ref-pill" tabindex="0" data-ref="con">Conceptual Schema</span>
+            <span class="ref-pill" tabindex="0" data-ref="int">Internal Storage</span>
+          </div>
+          <svg id="arch-svg" viewBox="0 0 680 185" role="img" aria-label="ANSI-SPARC 3-Schema DBMS Architecture Diagram">
+            <rect x="20" y="20" width="160" height="58" rx="14" fill="var(--glass-2)" stroke="var(--accent)" stroke-width="1.6" data-ref="ext"></rect>
+            <text x="100" y="45" text-anchor="middle" fill="var(--ink-1)" font-size="13" font-weight="700" data-ref="ext">Student Portal</text>
+            <text x="100" y="64" text-anchor="middle" fill="var(--ink-3)" font-size="11" data-ref="ext">External View 1</text>
+
+            <rect x="20" y="102" width="160" height="58" rx="14" fill="var(--glass-2)" stroke="var(--accent)" stroke-width="1.6" data-ref="ext"></rect>
+            <text x="100" y="127" text-anchor="middle" fill="var(--ink-1)" font-size="13" font-weight="700" data-ref="ext">Admin Billing</text>
+            <text x="100" y="146" text-anchor="middle" fill="var(--ink-3)" font-size="11" data-ref="ext">External View 2</text>
+
+            <path d="M184 49 H248 V86 M184 131 H248 V94" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4"></path>
+            <text x="216" y="39" text-anchor="middle" fill="var(--accent)" font-size="10.5" font-weight="600">Logical Indep.</text>
+
+            <rect x="252" y="54" width="175" height="72" rx="16" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="2" data-ref="con"></rect>
+            <text x="339" y="85" text-anchor="middle" fill="var(--ink-1)" font-size="14" font-weight="700" data-ref="con">Conceptual Schema</text>
+            <text x="339" y="106" text-anchor="middle" fill="var(--ink-2)" font-size="11.5" data-ref="con">Tables, Keys &amp; Rules</text>
+
+            <path d="M431 90 H495" fill="none" stroke="var(--accent-2)" stroke-width="1.8" stroke-dasharray="5 4"></path>
+            <text x="463" y="78" text-anchor="middle" fill="var(--accent-2)" font-size="10.5" font-weight="600">Physical Indep.</text>
+
+            <path d="M500 56 C500 42 652 42 652 56 V126 C652 140 500 140 500 126 Z" fill="var(--glass-2)" stroke="var(--ok)" stroke-width="1.6" data-ref="int"></path>
+            <ellipse cx="576" cy="56" rx="76" ry="11" fill="var(--glass-3)" stroke="var(--ok)" stroke-width="1.4" data-ref="int"></ellipse>
+            <text x="576" y="96" text-anchor="middle" fill="var(--ink-1)" font-size="13.5" font-weight="700" data-ref="int">Internal Disk</text>
+            <text x="576" y="116" text-anchor="middle" fill="var(--ink-3)" font-size="11" data-ref="int">Pages, B+ Trees, Files</text>
+          </svg>
+          <figcaption>Hover any pill above to highlight its matching ANSI-SPARC schema tier.</figcaption>
+        </figure>
+
+        <details class="lg-vault">
+          <summary><span>Exam Vault: Logical vs Physical Data Independence &amp; DBMS Sub-Languages</span></summary>
+          <div class="vault-body">
+            <p><strong>Logical Data Independence:</strong> Ability to change Conceptual Schema (add a column/table) without breaking External Views (harder to achieve). <strong>Physical Data Independence:</strong> Ability to change Internal storage (SSD move, new index) without altering the Conceptual Schema.</p>
+            <p><strong>SQL Languages:</strong> <code>DDL</code> (CREATE, ALTER, DROP), <code>DML</code> (SELECT, INSERT, UPDATE, DELETE), <code>DCL</code> (GRANT, REVOKE), <code>TCL</code> (COMMIT, ROLLBACK, SAVEPOINT).</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Module 2 -->
+      <section class="lg-card lg-sheen-track study-slide" id="sec-keys" data-tags="core exam" data-reveal style="--stagger:2">
+        <div class="slide-head">
+          <h2>Keys uniquely identify rows and safely link tables</h2>
+          <span class="topic-tag">02 &middot; Keys &amp; Integrity</span>
+        </div>
+        <div class="core-idea">Core Idea: Super Keys can carry extra columns, Candidate Keys are minimal, and one Candidate becomes the Primary Key.</div>
+        <ul class="simple-lines">
+          <li><strong>Super Key:</strong> Any column (or combo) that uniquely identifies a row—even with extra fluff columns attached.</li>
+          <li><strong>Candidate Key:</strong> A <em>minimal</em> Super Key with zero unnecessary columns left inside.</li>
+          <li><strong>Primary vs Alternate Key:</strong> You pick ONE Candidate Key as Primary (never NULL); all leftover Candidates become Alternate Keys.</li>
+          <li><strong>Foreign Key:</strong> A column referencing another table's Primary Key to enforce <em>Referential Integrity</em> (no orphan records).</li>
+        </ul>
+
+        <div class="tabs-bar" role="tablist" aria-label="Database Keys Reference">
+          <button class="tab-btn" role="tab" id="tab-pk" aria-controls="panel-pk" aria-selected="true" tabindex="0">Primary vs Candidate</button>
+          <button class="tab-btn" role="tab" id="tab-fk" aria-controls="panel-fk" aria-selected="false" tabindex="-1">Foreign &amp; Composite</button>
+          <button class="tab-btn" role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" tabindex="-1">Integrity Rules</button>
+        </div>
+        <div role="tabpanel" id="panel-pk" aria-labelledby="tab-pk">
+          <div class="tab-surface">
+            <strong>Quick Example:</strong> In <code>Student(RollNo, Email, Name)</code>, both <code>{RollNo}</code> and <code>{Email}</code> are <strong>Candidate Keys</strong>. <code>{RollNo, Name}</code> is only a <strong>Super Key</strong> (because <code>Name</code> is redundant). If we choose <code>RollNo</code> as <strong>Primary Key</strong>, then <code>Email</code> is an <strong>Alternate Key</strong>.
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-fk" aria-labelledby="tab-fk" hidden="until-found">
+          <div class="tab-surface">
+            <strong>Composite Key:</strong> Needed when one column alone isn't unique—like <code>(StudentID, CourseID)</code> in an Enrollments table. <strong>Foreign Key:</strong> Can contain <code>NULL</code> or duplicates unless restricted, and must match an existing parent key value.
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden="until-found">
+          <div class="tab-surface">
+            <strong>Two Golden Constraints:</strong> (1) <em>Entity Integrity</em>: Primary Key cannot be <code>NULL</code>. (2) <em>Referential Integrity</em>: Deleting a parent row either blocks (<code>RESTRICT</code>), deletes children (<code>ON DELETE CASCADE</code>), or clears links (<code>SET NULL</code>).
+          </div>
+        </div>
+
+        <details class="lg-vault">
+          <summary><span>Exam Vault: Key Hierarchy Formula &amp; Viva Traps</span></summary>
+          <div class="vault-body">
+            <p>Every Primary Key is a Candidate Key, and every Candidate Key is a Super Key—never the reverse! Also note: a table can have multiple Candidate Keys and Foreign Keys, but at most <strong>one Primary Key</strong>.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Module 3 -->
+      <section class="lg-card lg-sheen-track study-slide" id="sec-er" data-tags="core" data-reveal style="--stagger:3">
+        <div class="slide-head">
+          <h2>ER diagrams map real-world nouns and verbs before SQL</h2>
+          <span class="topic-tag">03 &middot; ER Modeling</span>
+        </div>
+        <div class="core-idea">Core Idea: Entities become tables, attributes become columns, and M:N relationships always split into a bridge table.</div>
+        <ul class="simple-lines">
+          <li><strong>Strong vs Weak Entity:</strong> Strong entities have their own Primary Key; Weak entities (like <em>Payment</em>) depend on an owner entity and use a dashed partial key.</li>
+          <li><strong>Attribute Types:</strong> Simple (Age), Composite (FullName → First + Last), Derived (dashed oval, e.g. Age from DOB), and Multivalued (double oval, e.g. Phone numbers).</li>
+          <li><strong>Cardinality Ratios:</strong> <code>1:1</code>, <code>1:N</code> (put parent PK inside the N-side table), and <code>M:N</code> (create a junction table holding both FKs).</li>
+        </ul>
+
+        <figure class="svg-frame">
+          <svg viewBox="0 0 680 140" role="img" aria-label="ER Diagram showing Student enrolling in Course with M:N cardinality">
+            <rect x="24" y="42" width="140" height="54" rx="10" fill="var(--glass-2)" stroke="var(--accent)" stroke-width="2"></rect>
+            <text x="94" y="74" text-anchor="middle" fill="var(--ink-1)" font-size="14" font-weight="700">STUDENT</text>
+            <line x1="164" y1="69" x2="262" y2="69" stroke="var(--ink-2)" stroke-width="2"></line>
+            <text x="210" y="57" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">M</text>
+            <polygon points="340,26 420,69 340,112 260,69" fill="var(--accent-soft)" stroke="var(--accent-2)" stroke-width="2"></polygon>
+            <text x="340" y="74" text-anchor="middle" fill="var(--ink-1)" font-size="13" font-weight="700">Enrolls</text>
+            <line x1="420" y1="69" x2="516" y2="69" stroke="var(--ink-2)" stroke-width="2"></line>
+            <text x="468" y="57" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">N</text>
+            <rect x="516" y="42" width="140" height="54" rx="10" fill="var(--glass-2)" stroke="var(--accent)" stroke-width="2"></rect>
+            <text x="586" y="74" text-anchor="middle" fill="var(--ink-1)" font-size="14" font-weight="700">COURSE</text>
+          </svg>
+          <figcaption>M:N relationship translates to 3 relational tables: STUDENT, COURSE, and ENROLLMENT(StudentID, CourseID).</figcaption>
+        </figure>
+
+        <details class="lg-vault">
+          <summary><span>Exam Vault: ER-to-Table Conversion Rules</span></summary>
+          <div class="vault-body">
+            <p>1) Strong Entity → 1 Table. 2) Multivalued Attribute → Separate Table <code>(EntityPK, Attribute)</code>. 3) Derived Attribute → Do NOT store as physical column; compute on query. 4) Participation: Double line = Total participation (every child must link).</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Module 4: Interactive Normalization Lab -->
+      <section class="lg-card is-accent lg-sheen-track study-slide" id="sec-norm" data-tags="core lab exam" data-reveal style="--stagger:4">
+        <div class="slide-head">
+          <h2>Normalization removes duplicate data step by step</h2>
+          <span class="topic-tag">04 &middot; Interactive Lab</span>
+        </div>
+        <div class="core-idea">Core Idea: Fix Insertion, Update, and Deletion anomalies by ensuring every non-key column depends on the key, the whole key, and nothing but the key.</div>
+
+        <div class="stepper-controls" role="group" aria-label="Normalization Stage Selector">
+          <button class="step-btn" type="button" data-norm="0" aria-pressed="true">0. Unnormalized (0NF)</button>
+          <button class="step-btn" type="button" data-norm="1" aria-pressed="false">1. 1NF (Atomic Cells)</button>
+          <button class="step-btn" type="button" data-norm="2" aria-pressed="false">2. 2NF (Full Key)</button>
+          <button class="step-btn" type="button" data-norm="3" aria-pressed="false">3. 3NF (No Transitive)</button>
+          <button class="step-btn" type="button" data-norm="4" aria-pressed="false">4. BCNF (Superkey Rule)</button>
+        </div>
+
+        <div class="mini-glass" id="norm-explain" style="margin-bottom: 12px;"></div>
+        <div class="norm-tables" id="norm-tables"></div>
+
+        <details class="lg-vault">
+          <summary><span>Exam Vault: Functional Dependencies (X &rarr; Y) &amp; BCNF Formal Rule</span></summary>
+          <div class="vault-body">
+            <p><strong>1NF:</strong> No repeating groups or multi-valued cells. <strong>2NF:</strong> In 1NF + no <em>Partial Dependency</em> (non-prime attribute depending on part of a composite key). <strong>3NF:</strong> In 2NF + no <em>Transitive Dependency</em> (<code>PK → A → B</code> where A &amp; B are non-prime). <strong>BCNF:</strong> For every non-trivial FD <code>X → Y</code>, <code>X</code> MUST be a superkey.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Module 5: ACID + SQL -->
+      <section class="lg-card lg-sheen-track study-slide" id="sec-acid" data-tags="core lab exam" data-reveal style="--stagger:5">
+        <div class="slide-head">
+          <h2>ACID guarantees keep transactions safe even on power loss</h2>
+          <span class="topic-tag">05 &middot; Transactions &amp; SQL</span>
+        </div>
+        <div class="core-idea">Core Idea: A transaction is an all-or-nothing unit—either all steps save permanently (Commit) or all partial changes vanish (Rollback).</div>
+        <ul class="simple-lines">
+          <li><strong>Atomicity (All or Nothing):</strong> Money never vanishes mid-transfer; crash triggers undo via WAL logs.</li>
+          <li><strong>Consistency:</strong> Database rules (balances &ge; 0, FK constraints) hold before and after the transaction.</li>
+          <li><strong>Isolation:</strong> Concurrent transactions don't read half-finished dirty data from each other.</li>
+          <li><strong>Durability:</strong> Once <code>COMMIT</code> confirms, disk logs keep the result even if power dies 1ms later.</li>
+        </ul>
+
+        <div class="stepper-controls" role="group" aria-label="ACID Transaction Simulator">
+          <button class="step-btn" type="button" data-tx="active" aria-pressed="true">1. Begin / Active</button>
+          <button class="step-btn" type="button" data-tx="partial" aria-pressed="false">2. Partially Committed</button>
+          <button class="step-btn" type="button" data-tx="committed" aria-pressed="false">3. Commit &check;</button>
+          <button class="step-btn" type="button" data-tx="aborted" aria-pressed="false">4. Crash &rarr; Rollback &cross;</button>
+        </div>
+
+        <figure class="svg-frame">
+          <svg viewBox="0 0 680 155" role="img" aria-label="Transaction State Transition Diagram">
+            <rect id="tx-node-active" x="20" y="50" width="120" height="50" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"></rect>
+            <text x="80" y="80" text-anchor="middle" fill="var(--ink-1)" font-size="13" font-weight="700">Active</text>
+            <path d="M142 75 H208" stroke="var(--ink-2)" stroke-width="1.8"></path>
+
+            <rect id="tx-node-partial" x="210" y="20" width="170" height="48" rx="12" fill="var(--glass-2)" stroke="var(--glass-border-strong)" stroke-width="1.6"></rect>
+            <text x="295" y="49" text-anchor="middle" fill="var(--ink-1)" font-size="12.5" font-weight="700">Partially Committed</text>
+            <path d="M382 44 H458" stroke="var(--ok)" stroke-width="1.8"></path>
+
+            <rect id="tx-node-committed" x="460" y="20" width="175" height="48" rx="12" fill="var(--glass-2)" stroke="var(--ok)" stroke-width="1.6"></rect>
+            <text x="547" y="49" text-anchor="middle" fill="var(--ink-1)" font-size="13" font-weight="700">Committed (Saved)</text>
+
+            <path d="M120 100 L210 120" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="4 3"></path>
+            <rect id="tx-node-aborted" x="210" y="96" width="425" height="44" rx="12" fill="var(--glass-2)" stroke="var(--bad)" stroke-width="1.6"></rect>
+            <text x="422" y="123" text-anchor="middle" fill="var(--ink-1)" font-size="12.5" font-weight="700">Failed &rarr; Aborted (Rolled Back Safely)</text>
+          </svg>
+          <figcaption id="tx-caption">State: Active — executing SQL reads/writes in memory log before commit.</figcaption>
+        </figure>
+
+        <div class="code-card">
+          <button class="copy-btn" type="button">Copy</button>
+<code>-- Essential Exam SQL: JOIN + GROUP BY + HAVING + Transaction
+BEGIN TRANSACTION;
+  SELECT d.dept_name, COUNT(s.roll_no) AS total_students
+  FROM Student s
+  INNER JOIN Department d ON s.dept_id = d.dept_id
+  GROUP BY d.dept_name
+  HAVING COUNT(s.roll_no) &gt;= 2;
+COMMIT;</code>
+        </div>
+
+        <details class="lg-vault">
+          <summary><span>Exam Vault: DELETE vs TRUNCATE vs DROP &amp; Isolation Anomalies</span></summary>
+          <div class="vault-body">
+            <p><strong>DELETE (DML):</strong> Row-by-row, supports <code>WHERE</code>, can <code>ROLLBACK</code>. <strong>TRUNCATE (DDL):</strong> Removes all rows fast, resets identity, cannot use <code>WHERE</code>. <strong>DROP (DDL):</strong> Deletes entire table structure + data.</p>
+            <p><strong>Concurrency Traps:</strong> Dirty Read, Non-Repeatable Read, and Phantom Read—controlled via Isolation Levels (<code>READ COMMITTED</code>, <code>REPEATABLE READ</code>, <code>SERIALIZABLE</code>) and 2-Phase Locking (2PL).</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Module 6: Active Recall -->
+      <section class="lg-card lg-sheen-track study-slide" id="sec-recall" data-tags="exam lab" data-reveal style="--stagger:6">
+        <div class="slide-head">
+          <h2>Active Recall: DBMS Flashcards &amp; Viva Quiz</h2>
+          <span class="topic-tag" id="mastery-badge">0 / 6 Flipped</span>
+        </div>
+
+        <div class="flash-toolbar">
+          <span style="color:var(--ink-2);font-size:0.9rem;">Click any card to test memory before flipping:</span>
+          <button id="shuffle-cards" class="btn-pill" type="button">Shuffle Deck</button>
+        </div>
+
+        <div class="flash-grid" id="flash-grid">
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>What is the difference between a Super Key &amp; Candidate Key?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p>A Candidate Key is a <strong>minimal</strong> Super Key (no redundant attributes). Super Key may have extra columns.</p><span class="topic-tag">Keys</span></div>
+            </div>
+          </button>
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>What exact dependency does 2NF eliminate?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p><strong>Partial Dependency:</strong> A non-key attribute depending on only part of a composite Primary Key.</p><span class="topic-tag">2NF</span></div>
+            </div>
+          </button>
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>What exact dependency does 3NF eliminate?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p><strong>Transitive Dependency:</strong> Non-key column A determining non-key column B (<code>PK → A → B</code>).</p><span class="topic-tag">3NF</span></div>
+            </div>
+          </button>
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>How does BCNF differ from 3NF?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p>In BCNF, for every non-trivial <code>X → Y</code>, <strong>X must be a Superkey</strong>—even if Y is prime.</p><span class="topic-tag">BCNF</span></div>
+            </div>
+          </button>
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>WHERE vs HAVING in SQL?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p><code>WHERE</code> filters individual rows <em>before</em> grouping; <code>HAVING</code> filters aggregated groups <em>after</em> <code>GROUP BY</code>.</p><span class="topic-tag">SQL</span></div>
+            </div>
+          </button>
+          <button class="flashcard" type="button" aria-pressed="false">
+            <div class="flashcard-inner">
+              <div class="flash-face"><strong>Which ACID property survives a power cut post-commit?</strong><span class="topic-tag">Tap to flip</span></div>
+              <div class="flash-face flash-back"><p><strong>Durability</strong> (written to non-volatile Write-Ahead Log before confirming commit).</p><span class="topic-tag">ACID</span></div>
+            </div>
+          </button>
+        </div>
+
+        <h3 style="margin-top:26px;">Exam Trap Quiz <span id="quiz-score" class="topic-tag" style="margin-left:8px;">Score: 0 / 5</span></h3>
+        <div id="quiz-container">
+          <div class="quiz-q" data-answer="1">
+            <strong>Q1. A table has a single-column Primary Key (not composite) and is already in 1NF. Which normal form is it automatically in?</strong>
+            <div class="quiz-opts">
+              <button class="quiz-opt" type="button" data-idx="0">3NF automatically</button>
+              <button class="quiz-opt" type="button" data-idx="1">2NF automatically (no partial key possible)</button>
+              <button class="quiz-opt" type="button" data-idx="2">BCNF automatically</button>
+            </div>
+            <div class="quiz-fb" hidden>With a 1-column key, partial dependency cannot exist—so 1NF implies 2NF automatically!</div>
+          </div>
+          <div class="quiz-q" data-answer="0">
+            <strong>Q2. Can a Foreign Key contain NULL values in SQL?</strong>
+            <div class="quiz-opts">
+              <button class="quiz-opt" type="button" data-idx="0">Yes (unless NOT NULL is explicitly set)</button>
+              <button class="quiz-opt" type="button" data-idx="1">No, Foreign Keys work like Primary Keys</button>
+            </div>
+            <div class="quiz-fb" hidden>Only Primary Keys forbid NULL (Entity Integrity). Foreign Keys allow NULL if optional.</div>
+          </div>
+          <div class="quiz-q" data-answer="2">
+            <strong>Q3. Which SQL command frees table rows fast WITHOUT allowing WHERE filtering or standard row-by-row rollback?</strong>
+            <div class="quiz-opts">
+              <button class="quiz-opt" type="button" data-idx="0">DELETE</button>
+              <button class="quiz-opt" type="button" data-idx="1">UPDATE</button>
+              <button class="quiz-opt" type="button" data-idx="2">TRUNCATE</button>
+            </div>
+            <div class="quiz-fb" hidden>TRUNCATE is DDL and deallocates data pages cleanly in one shot.</div>
+          </div>
+          <div class="quiz-q" data-answer="1">
+            <strong>Q4. Changing SSD drive structure without rewriting SQL queries proves which independence?</strong>
+            <div class="quiz-opts">
+              <button class="quiz-opt" type="button" data-idx="0">Logical Data Independence</button>
+              <button class="quiz-opt" type="button" data-idx="1">Physical Data Independence</button>
+            </div>
+            <div class="quiz-fb" hidden>Internal storage changes stay hidden from the Conceptual Schema = Physical Data Independence.</div>
+          </div>
+          <div class="quiz-q" data-answer="0">
+            <strong>Q5. In an M:N ER relationship between Student and Course, how many relational tables are generated?</strong>
+            <div class="quiz-opts">
+              <button class="quiz-opt" type="button" data-idx="0">3 tables (Student, Course, Enrollment bridge)</button>
+              <button class="quiz-opt" type="button" data-idx="1">2 tables (merge Course ID list into Student)</button>
+            </div>
+            <div class="quiz-fb" hidden>Merging lists breaks 1NF! M:N always needs a third junction table holding both FKs.</div>
+          </div>
+        </div>
+        <button id="reset-quiz" class="btn-pill" type="button">Reset Quiz</button>
+      </section>
+    </main>
+  </div>
+
+  <nav class="present-dock" aria-label="Slide presentation controls">
+    <button id="prev-slide" class="btn-pill" type="button">&larr; Prev</button>
+    <span id="slide-counter" style="font-family:var(--font-mono);font-size:0.84rem;font-variant-numeric:tabular-nums;">1 / 6</span>
+    <button id="next-slide" class="btn-pill" type="button">Next &rarr;</button>
+    <button id="exit-present" class="btn-pill" type="button">Exit (Esc)</button>
+  </nav>
+
+  <script>
+    (() => {
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll progress fallback
+      if (!CSS.supports('animation-timeline', 'scroll()')) {
+        const bar = document.getElementById('scroll-progress');
+        const syncScroll = () => {
+          const max = document.documentElement.scrollHeight - innerHeight;
+          if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0})`;
+        };
+        addEventListener('scroll', syncScroll, { passive: true });
+        syncScroll();
+      }
+
+      // Zero-FOUC Theme Toggle
+      const metaColor = document.querySelector('meta[name="color-scheme"]');
+      const themeBtn = document.getElementById('theme-toggle');
+      const syncThemeLabel = () => {
+        const cur = metaColor.content;
+        themeBtn.textContent = cur === 'dark' ? 'Theme: Dark' : cur === 'light' ? 'Theme: Light' : 'Theme: Auto';
+      };
+      syncThemeLabel();
+      themeBtn.addEventListener('click', () => {
+        const osDark = matchMedia('(prefers-color-scheme: dark)').matches;
+        const cur = metaColor.content;
+        const next = cur === 'light dark' ? (osDark ? 'light' : 'dark') : (cur === 'dark' ? 'light' : 'light dark');
+        metaColor.content = next;
+        try {
+          if (next === 'light dark') localStorage.removeItem('lg-study-theme');
+          else localStorage.setItem('lg-study-theme', next);
+        } catch (_) {}
+        syncThemeLabel();
+      });
+
+      // Scroll reveal
+      const revealEls = [...document.querySelectorAll('[data-reveal]')];
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+          }
+        }, { threshold: 0.08 });
+        revealEls.forEach(el => io.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+      }
+
+      // Active TOC scroll-spy
+      const slides = [...document.querySelectorAll('.study-slide')];
+      const tocLinks = [...document.querySelectorAll('.toc-link')];
+      if ('IntersectionObserver' in window) {
+        const spy = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              tocLinks.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + e.target.id)));
+            }
+          }
+        }, { rootMargin: '-20% 0px -65% 0px' });
+        slides.forEach(s => spy.observe(s));
+      }
+
+      // Pointer specular sheen
+      if (!reducedMotion && matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.lg-sheen-track').forEach(card => {
+          let raf = 0;
+          card.addEventListener('pointermove', (ev) => {
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              const r = card.getBoundingClientRect();
+              card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+              card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+              raf = 0;
+            });
+          }, { passive: true });
+        });
+      }
+
+      // Linked SVG highlighting
+      const archSvg = document.getElementById('arch-svg');
+      const refEls = [...document.querySelectorAll('[data-ref]')];
+      const setLit = (key) => {
+        archSvg?.classList.toggle('has-lit', Boolean(key));
+        refEls.forEach(el => el.classList.toggle('is-lit', key && el.dataset.ref === key));
+      };
+      refEls.forEach(el => {
+        el.addEventListener('mouseenter', () => setLit(el.dataset.ref));
+        el.addEventListener('focus', () => setLit(el.dataset.ref));
+        el.addEventListener('mouseleave', () => setLit(''));
+        el.addEventListener('blur', () => setLit(''));
+      });
+
+      // Accessible Tabs + Ctrl+F beforematch
+      document.querySelectorAll('[role="tablist"]').forEach(tablist => {
+        const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+        const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls'))).filter(Boolean);
+        const activate = (targetTab) => {
+          tabs.forEach((tab, idx) => {
+            const on = tab === targetTab;
+            tab.setAttribute('aria-selected', String(on));
+            tab.tabIndex = on ? 0 : -1;
+            const panel = panels[idx];
+            if (panel) panel.hidden = on ? false : 'until-found';
+          });
+        };
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener('click', () => activate(tab));
+          tab.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') { const n = tabs[(idx + 1) % tabs.length]; n.focus(); activate(n); }
+            if (e.key === 'ArrowLeft') { const p = tabs[(idx - 1 + tabs.length) % tabs.length]; p.focus(); activate(p); }
+          });
+        });
+        panels.forEach((panel, idx) => panel.addEventListener('beforematch', () => activate(tabs[idx])));
+      });
+
+      // Interactive Normalization Lab
+      const normSteps = [
+        {
+          desc: '<strong>Problem (0NF):</strong> Multi-valued courses stored inside one cell! Impossible to sort or query cleanly.',
+          tables: [
+            { title: 'MessyStudent (0NF)', headers: ['Roll', 'Name', 'Courses'], rows: [['101', 'Asha', '<span class="badge-warn">DBMS, OS</span>'], ['102', 'Rohan', '<span class="badge-warn">DBMS</span>']] }
+          ]
+        },
+        {
+          desc: '<strong>1NF Fix:</strong> Split multi-valued cells so every cell holds 1 atomic value. <span class="badge-warn">Still repeats Name &amp; Dept!</span>',
+          tables: [
+            { title: 'Enrollment (1NF) — PK: (Roll, Course)', headers: ['Roll', 'Name', 'Course', 'Dept', 'HOD'], rows: [['101', 'Asha', 'DBMS', 'BCA', 'Dr. Rao'], ['101', 'Asha', 'OS', 'BCA', 'Dr. Rao'], ['102', 'Rohan', 'DBMS', 'BCA', 'Dr. Rao']] }
+          ]
+        },
+        {
+          desc: '<strong>2NF Fix:</strong> Remove <em>Partial Dependency</em> (Name &amp; Dept depend only on <code>Roll</code>, not <code>Course</code>). Split Student out!',
+          tables: [
+            { title: 'Student (2NF)', headers: ['Roll <span class="badge-pk">PK</span>', 'Name', 'Dept', 'HOD'], rows: [['101', 'Asha', 'BCA', '<span class="badge-warn">Dr. Rao</span>'], ['102', 'Rohan', 'BCA', '<span class="badge-warn">Dr. Rao</span>']] },
+            { title: 'Takes (2NF)', headers: ['Roll <span class="badge-pk">PK</span>', 'Course <span class="badge-pk">PK</span>'], rows: [['101', 'DBMS'], ['101', 'OS'], ['102', 'DBMS']] }
+          ]
+        },
+        {
+          desc: '<strong>3NF Fix:</strong> Remove <em>Transitive Dependency</em> (<code>Roll &rarr; Dept &rarr; HOD</code>). Move Department + HOD to its own table!',
+          tables: [
+            { title: 'Student (3NF)', headers: ['Roll <span class="badge-pk">PK</span>', 'Name', 'Dept (FK)'], rows: [['101', 'Asha', 'BCA'], ['102', 'Rohan', 'BCA']] },
+            { title: 'Department (3NF)', headers: ['Dept <span class="badge-pk">PK</span>', 'HOD'], rows: [['BCA', 'Dr. Rao']] },
+            { title: 'Takes (3NF)', headers: ['Roll', 'Course'], rows: [['101', 'DBMS'], ['101', 'OS']] }
+          ]
+        },
+        {
+          desc: '<strong>BCNF Fix:</strong> Every determinant <code>X &rarr; Y</code> MUST be a full Superkey. Even if an Instructor teaches only 1 Course, split <code>Instructor &rarr; Course</code> cleanly!',
+          tables: [
+            { title: 'Student_Instructor (BCNF)', headers: ['Roll <span class="badge-pk">PK</span>', 'Instructor <span class="badge-pk">PK</span>'], rows: [['101', 'Prof. Mehta'], ['102', 'Prof. Mehta']] },
+            { title: 'Teaches (BCNF)', headers: ['Instructor <span class="badge-pk">PK</span>', 'Course'], rows: [['Prof. Mehta', 'DBMS']] }
+          ]
+        }
+      ];
+      const normExplain = document.getElementById('norm-explain');
+      const normTables = document.getElementById('norm-tables');
+      const normBtns = [...document.querySelectorAll('[data-norm]')];
+      const renderNorm = (idx) => {
+        const st = normSteps[idx];
+        normBtns.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.norm) === idx)));
+        normExplain.innerHTML = st.desc;
+        normTables.innerHTML = st.tables.map(t => `
+          <div class="data-table-wrap">
+            <table>
+              <thead><tr><th colspan="${t.headers.length}">${t.title}</th></tr><tr>${t.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+          </div>
+        `).join('');
+      };
+      normBtns.forEach(b => b.addEventListener('click', () => renderNorm(Number(b.dataset.norm))));
+      renderNorm(0);
+
+      // ACID Transaction Simulator
+      const txBtns = [...document.querySelectorAll('[data-tx]')];
+      const txCap = document.getElementById('tx-caption');
+      const txMessages = {
+        active: 'State: Active — SQL reads & writes run in buffered memory.',
+        partial: 'State: Partially Committed — final statement ran; flushing logs to disk.',
+        committed: 'State: Committed — Write-Ahead Log saved! Surviving power failures (Durability).',
+        aborted: 'State: Failed -> Aborted — Error or crash detected; Rollback restores original values (Atomicity).'
+      };
+      txBtns.forEach(b => b.addEventListener('click', () => {
+        const state = b.dataset.tx;
+        txBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        ['active', 'partial', 'committed', 'aborted'].forEach(n => {
+          const el = document.getElementById(`tx-node-${n}`);
+          if (el) {
+            el.style.fill = n === state ? (n === 'aborted' ? 'var(--bad-soft)' : n === 'committed' ? 'var(--ok-soft)' : 'var(--accent-soft)') : 'var(--glass-2)';
+            el.style.strokeWidth = n === state ? '3' : '1.6';
+          }
+        });
+        if (txCap) txCap.textContent = txMessages[state] || '';
+      }));
+
+      // Copy SQL button
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const code = btn.parentElement.querySelector('code')?.textContent || '';
+          try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1400); } catch (_) {}
+        });
+      });
+
+      // Live Search + Tag Filter
+      const searchInput = document.getElementById('topic-search');
+      const filterBtns = [...document.querySelectorAll('[data-filter]')];
+      let activeTag = 'all';
+      const applyFilter = () => {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        slides.forEach(sec => {
+          const tagOk = activeTag === 'all' || (sec.dataset.tags || '').includes(activeTag);
+          const qOk = !q || sec.textContent.toLowerCase().includes(q);
+          sec.hidden = !(tagOk && qOk);
+        });
+      };
+      searchInput?.addEventListener('input', applyFilter);
+      filterBtns.forEach(btn => btn.addEventListener('click', () => {
+        activeTag = btn.dataset.filter;
+        filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        applyFilter();
+      }));
+
+      // Flashcards + Shuffle
+      const flashGrid = document.getElementById('flash-grid');
+      const masteryBadge = document.getElementById('mastery-badge');
+      const flippedSet = new Set();
+      const bindCards = () => {
+        const cards = [...flashGrid.querySelectorAll('.flashcard')];
+        cards.forEach((card, i) => {
+          card.onclick = () => {
+            const next = card.getAttribute('aria-pressed') !== 'true';
+            card.setAttribute('aria-pressed', String(next));
+            flippedSet.add(card.querySelector('strong')?.textContent || String(i));
+            if (masteryBadge) masteryBadge.textContent = `${flippedSet.size} / ${cards.length} Flipped`;
+          };
+        });
+      };
+      bindCards();
+      document.getElementById('shuffle-cards')?.addEventListener('click', () => {
+        const cards = [...flashGrid.children];
+        cards.sort(() => Math.random() - 0.5).forEach(c => flashGrid.appendChild(c));
+      });
+
+      // Quiz + Score + Reset
+      const quizQs = [...document.querySelectorAll('.quiz-q')];
+      const scoreBadge = document.getElementById('quiz-score');
+      let score = 0;
+      quizQs.forEach(q => {
+        const ans = q.dataset.answer;
+        const fb = q.querySelector('.quiz-fb');
+        q.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (q.dataset.answered) return;
+            q.dataset.answered = '1';
+            const ok = btn.dataset.idx === ans;
+            if (ok) score += 1;
+            btn.classList.add(ok ? 'is-correct' : 'is-wrong');
+            q.querySelector(`.quiz-opt[data-idx="${ans}"]`)?.classList.add('is-correct');
+            if (fb) fb.hidden = false;
+            if (scoreBadge) scoreBadge.textContent = `Score: ${score} / ${quizQs.length}`;
+          });
+        });
+      });
+      document.getElementById('reset-quiz')?.addEventListener('click', () => {
+        score = 0;
+        if (scoreBadge) scoreBadge.textContent = `Score: 0 / ${quizQs.length}`;
+        quizQs.forEach(q => {
+          delete q.dataset.answered;
+          q.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('is-correct', 'is-wrong'));
+          const fb = q.querySelector('.quiz-fb');
+          if (fb) fb.hidden = true;
+        });
+      });
+
+      // Focus Slide Presentation Mode
+      let currentSlide = 0;
+      const presentBtn = document.getElementById('present-toggle');
+      const exitBtn = document.getElementById('exit-present');
+      const prevBtn = document.getElementById('prev-slide');
+      const nextBtn = document.getElementById('next-slide');
+      const counter = document.getElementById('slide-counter');
+
+      const showSlide = (idx) => {
+        currentSlide = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => {
+          s.hidden = false;
+          if (i === currentSlide) s.classList.add('is-visible');
+          s.classList.toggle('is-active-slide', i === currentSlide);
+        });
+        if (counter) counter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      };
+      const setPresentMode = (on) => {
+        document.body.dataset.view = on ? 'present' : 'scroll';
+        presentBtn.setAttribute('aria-pressed', String(on));
+        if (on) showSlide(currentSlide); else applyFilter();
+      };
+      presentBtn?.addEventListener('click', () => setPresentMode(document.body.dataset.view !== 'present'));
+      exitBtn?.addEventListener('click', () => setPresentMode(false));
+      prevBtn?.addEventListener('click', () => showSlide(currentSlide - 1));
+      nextBtn?.addEventListener('click', () => showSlide(currentSlide + 1));
+
+      let touchStartX = 0, touchStartY = 0;
+      addEventListener('touchstart', (e) => {
+        if (document.body.dataset.view !== 'present' || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      addEventListener('touchend', (e) => {
+        if (document.body.dataset.view !== 'present' || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          showSlide(dx < 0 ? currentSlide + 1 : currentSlide - 1);
+        }
+      }, { passive: true });
+
+      addEventListener('keydown', (e) => {
+        if (e.target.matches('input, textarea, select')) return;
+        if (e.key.toLowerCase() === 'p') { setPresentMode(document.body.dataset.view !== 'present'); return; }
+        if (document.body.dataset.view !== 'present') return;
+        if (e.key === 'Escape') setPresentMode(false);
+        else if (e.key === 'ArrowRight') showSlide(currentSlide + 1);
+        else if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "liquid-study-html",
+  "version": "1.0.0",
+  "description": "Universal frontend skill for turning any article, paragraph, or book chapter into a single interactive Liquid Glass HTML file with simplified explanations and zero topic loss.",
+  "skills": [
+    "./skills/liquid-study-html"
+  ]
+}
